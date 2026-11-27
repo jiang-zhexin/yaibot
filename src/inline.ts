@@ -1,5 +1,7 @@
 import { and, eq, inArray, like, sql } from "drizzle-orm";
 import { Composer, InlineQueryResultBuilder } from "grammy";
+import type { MessageEntity } from "grammy/types";
+
 import { db } from "./db/db.ts";
 import { inlines } from "./db/schema.ts";
 
@@ -41,14 +43,10 @@ inlineQuery.on("inline_query", async (c) => {
 });
 
 export function matchQuery(query: string) {
-  const match = query.match(
-    /^(gif|photo|sticker|audio)?\s*(\S+?)?(\s*by\s+\S+)?$/,
-  );
-  const type: SelectInline["type"] | undefined = match?.[1]
-    ?.trim() as SelectInline["type"];
+  const match = query.match(/^(gif|photo|sticker|audio)?\s*(\S+?)?(\s*by\s+\S+)?$/);
+  const type: SelectInline["type"] | undefined = match?.[1]?.trim() as SelectInline["type"];
   const keyword: string | undefined = match?.[2]?.trim();
-  const username: string | undefined = match?.[3]?.trimStart()?.slice(2)
-    ?.trim();
+  const username: string | undefined = match?.[3]?.trimStart()?.slice(2)?.trim();
   return { type, keyword, username };
 }
 
@@ -60,7 +58,7 @@ function resultTransformer(rr: SelectInline) {
       return InlineQueryResultBuilder.article(id, rr.title as string, {
         description: `by ${rr.description}`,
       }).text(rr.title as string, {
-        entities: rr.entities ?? undefined,
+        entities: rr.entities as MessageEntity[],
       });
   }
 
@@ -69,19 +67,19 @@ function resultTransformer(rr: SelectInline) {
   switch (rr.type) {
     case "audio":
       return InlineQueryResultBuilder.audioCached(id, rr.file_id, {
-        caption: rr.title ?? undefined,
-        caption_entities: rr.entities ?? undefined,
+        caption: rr.title as string,
+        caption_entities: rr.entities as MessageEntity[],
       });
     case "photo":
       return InlineQueryResultBuilder.photoCached(id, rr.file_id, {
-        caption: rr.title ?? undefined,
-        caption_entities: rr.entities ?? undefined,
+        caption: rr.title as string,
+        caption_entities: rr.entities as MessageEntity[],
         description: `by ${rr.description}`,
       });
     case "gif":
       return InlineQueryResultBuilder.gifCached(id, rr.file_id, {
-        caption: rr.title ?? undefined,
-        caption_entities: rr.entities ?? undefined,
+        caption: rr.title as string,
+        caption_entities: rr.entities as MessageEntity[],
       });
     case "sticker":
       return InlineQueryResultBuilder.stickerCached(id, rr.file_id);

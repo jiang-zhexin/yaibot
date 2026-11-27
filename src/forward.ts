@@ -2,11 +2,13 @@ import { Menu } from "@grammyjs/menu";
 import { eq } from "drizzle-orm";
 import { Composer } from "grammy";
 import type {
+  MessageEntity,
   MessageOriginChannel,
   MessageOriginChat,
   MessageOriginHiddenUser,
   MessageOriginUser,
 } from "grammy/types";
+
 import { db } from "./db/db.ts";
 import { inlines } from "./db/schema.ts";
 
@@ -92,20 +94,15 @@ forward.on("msg:forward_origin", async (c) => {
     .returning({ id: inlines.id });
 
   if (result.length === 0) {
-    result = await db
-      .insert(inlines)
-      .values(inline).returning({ id: inlines.id });
+    result = await db.insert(inlines).values(inline).returning({ id: inlines.id });
   }
 
-  c.payload = result.at(0)?.id.toString()!;
+  c.payload = result[0]!.id.toString();
 
-  await c.reply(
-    `${inline.title || inline.type}\n—— ${inline.description}\n\n已添加`,
-    {
-      entities: inline.entities ?? undefined,
-      reply_markup: menu,
-    },
-  );
+  await c.reply(`${inline.title || inline.type}\n—— ${inline.description}\n\n已添加`, {
+    entities: inline.entities as MessageEntity[],
+    reply_markup: menu,
+  });
 });
 
 function getUserInfo(
@@ -119,8 +116,7 @@ function getUserInfo(
     case "hidden_user":
       return forward_origin.sender_user_name;
     case "user":
-      return forward_origin.sender_user.first_name +
-        (forward_origin.sender_user.last_name || "");
+      return forward_origin.sender_user.first_name + (forward_origin.sender_user.last_name || "");
     case "chat":
       switch (forward_origin.sender_chat.type) {
         case "supergroup":
@@ -128,10 +124,11 @@ function getUserInfo(
         case "channel":
           return forward_origin.sender_chat.title;
         case "private":
-          return forward_origin.sender_chat.first_name +
-            (forward_origin.sender_chat.last_name || "");
+          return (
+            forward_origin.sender_chat.first_name + (forward_origin.sender_chat.last_name || "")
+          );
       }
-      /* falls through */
+    /* falls through */
     case "channel":
       return forward_origin.chat.title;
   }

@@ -1,19 +1,16 @@
-import type { MessageEntity } from "@grammyjs/types";
 import { index, int, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import type { MessageEntity } from "grammy/types";
 
 export const inlines = sqliteTable(
   "inlines",
   {
     id: int().primaryKey({ autoIncrement: true }),
-    type: text({ enum: ["article", "gif", "photo", "sticker", "audio"] })
-      .notNull(),
+    type: text({ enum: ["article", "gif", "photo", "sticker", "audio"] }).notNull(),
     title: text(),
     description: text(),
     entities: text({ mode: "json" }).$type<MessageEntity[]>(),
     file_id: text(),
     mark: int({ mode: "boolean" }),
   },
-  (
-    table,
-  ) => [index("mark_idx").on(table.mark), index("type_idx").on(table.type)],
+  (table) => [index("mark_idx").on(table.mark), index("type_idx").on(table.type)],
 );

@@ -3,22 +3,31 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
+    "check": "tsc",
+    "deploy": "wrangler d1 migrations apply inline --remote && wrangler deploy",
     "dev": "wrangler dev",
-    "generate": "drizzle-kit generate",
-    "types": "wrangler types",
-    "deploy": "wrangler d1 migrations apply inline --remote && wrangler deploy"
+    "fmt": "oxfmt",
+    "gen:db": "drizzle-kit generate",
+    "gen:types": "wrangler types",
+    "lint": "oxlint"
   },
   "dependencies": {
-    "@grammyjs/menu": "^1.3.1",
-    "drizzle-orm": "^0.45.2",
-    "grammy": "^1.45.1"
+    "@grammyjs/menu": "^1.5.0",
+    "drizzle-orm": "^0.45.4",
+    "grammy": "^1.48.0"
   },
   "devDependencies": {
-    "@grammyjs/types": "^3.28.0",
-    "@types/node": "^25.9.5",
-    "dotenv": "^17.4.2",
-    "drizzle-kit": "^0.31.10",
+    "@types/node": "^26.6.11",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
     "jsonc-parser": "^3.3.1",
-    "wrangler": "^4.115.0"
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.168.0"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "workerd": false
   }
 }
