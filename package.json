@@ -5,16 +5,18 @@
   "type": "module",
   "scripts": {
     "build": "cf build",
-    "check": "tsc",
-    "deploy": "cf d1 migrations apply 038cca91-b6d2-468c-91e0-a7e859cb30ee && cf deploy",
+    "check": "tsc --runExternalCode",
+    "deploy": "cf d1 migrations apply 038cca91-b6d2-468c-91e0-a7e859cb30ee --dir reylo/migrations && reylo migrate deploy && cf deploy",
+    "dev": "cf dev",
+    "dev:init": "reylo migrate dev && cf d1 migrations apply 038cca91-b6d2-468c-91e0-a7e859cb30ee --local --dir reylo/migrations",
     "fmt": "oxfmt",
-    "gen:db": "drizzle-kit generate",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "reylo": "reylo"
   },
   "dependencies": {
     "@grammyjs/menu": "^1.5.0",
-    "drizzle-orm": "^0.45.4",
-    "grammy": "^1.48.0"
+    "grammy": "^1.48.0",
+    "reylo": "^0.9.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.0.0-rc.6",
@@ -22,7 +24,7 @@
     "cf": "1.0.0-rc.6",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
-    "typescript": "^7.0.2",
+    "typescript": "7.1.0-dev.20261127.1",
     "vite": "^8.4.0"
   },
   "allowScripts": {

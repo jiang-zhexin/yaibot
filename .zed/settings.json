@@ -1,0 +1,26 @@
+{
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": false,
+    "show_parameter_hints": true,
+    "show_other_hints": true
+  },
+  "languages": {
+    "Astro": {
+      "formatter": { "language_server": { "name": "oxfmt" } }
+    },
+    "TypeScript": {
+      "language_servers": ["typescript-ls", "oxfmt", "oxlint"]
+    }
+  },
+  "lsp": {
+    "typescript-ls": {
+      // the extension's own download is TypeScript 7.0, which has no content mappers
+      "binary": {
+        "path": "nub",
+        "arguments": ["./node_modules/typescript/bin/tsc", "--lsp", "--stdio"]
+      },
+      "initialization_options": { "runExternalCode": true }
+    }
+  }
+}

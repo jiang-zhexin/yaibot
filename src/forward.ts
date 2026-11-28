@@ -1,18 +1,15 @@
 import { Menu } from "@grammyjs/menu";
-import { eq } from "drizzle-orm";
+import { env } from "cloudflare:workers";
 import { Composer } from "grammy";
 import type {
-  MessageEntity,
   MessageOriginChannel,
   MessageOriginChat,
   MessageOriginHiddenUser,
   MessageOriginUser,
 } from "grammy/types";
 
-import { db } from "./db/db";
-import { inlines } from "./db/schema";
-
-type InsertInline = typeof inlines.$inferInsert;
+import deleteInline from "./sql/delete_inline.sql";
+import insertInline from "./sql/insert_inline.sql";
 
 export const forward = new Composer<yaibContext>();
 
@@ -22,10 +19,7 @@ const menu = new Menu<yaibContext>("delete inline").text(
     payload: (c) => c.payload,
   },
   async (c) => {
-    await db
-      .update(inlines)
-      .set({ mark: true })
-      .where(eq(inlines.id, parseInt(c.match)));
+    await deleteInline.run(env.DB, { id: parseInt(c.match) });
     await c.deleteMessage();
   },
 );
@@ -39,14 +33,13 @@ forward.on("msg:forward_origin", async (c) => {
     await c.reply("禁止套娃!");
     return;
   }
-  const inline: InsertInline = (() => {
+  const inline = (() => {
     if (c.msg.text) {
       return {
         type: "article",
         title: c.msg.text,
         description: getUserInfo(c.msg.forward_origin),
         entities: c.msg.entities,
-        mark: false,
       };
     } else if (c.msg.photo) {
       return {
@@ -55,7 +48,6 @@ forward.on("msg:forward_origin", async (c) => {
         description: getUserInfo(c.msg.forward_origin),
         entities: c.msg.caption_entities,
         file_id: c.msg.photo.pop()?.file_id,
-        mark: false,
       };
     } else if (c.msg.animation) {
       return {
@@ -64,7 +56,6 @@ forward.on("msg:forward_origin", async (c) => {
         description: getUserInfo(c.msg.forward_origin),
         entities: c.msg.caption_entities,
         file_id: c.msg.animation.file_id,
-        mark: false,
       };
     } else if (c.msg.audio) {
       return {
@@ -73,34 +64,29 @@ forward.on("msg:forward_origin", async (c) => {
         description: getUserInfo(c.msg.forward_origin),
         entities: c.msg.caption_entities,
         file_id: c.msg.audio.file_id,
-        mark: false,
       };
     } else if (c.msg.sticker) {
       return {
         type: "sticker",
         description: getUserInfo(c.msg.forward_origin),
         file_id: c.msg.sticker.file_id,
-        mark: false,
       };
     }
     throw "unspport type message";
   })();
 
-  let result = await db
-    .update(inlines)
-    .set(inline)
-    .where(eq(inlines.mark, true))
-    .limit(1)
-    .returning({ id: inlines.id });
+  const { id } = await insertInline.run(env.DB, {
+    type: inline.type,
+    title: inline.title ?? null,
+    description: inline.description,
+    entities: inline.entities ? JSON.stringify(inline.entities) : null,
+    file_id: inline.file_id ?? null,
+  });
 
-  if (result.length === 0) {
-    result = await db.insert(inlines).values(inline).returning({ id: inlines.id });
-  }
-
-  c.payload = result[0]!.id.toString();
+  c.payload = id.toString();
 
   await c.reply(`${inline.title || inline.type}\n—— ${inline.description}\n\n已添加`, {
-    entities: inline.entities as MessageEntity[],
+    entities: inline.entities,
     reply_markup: menu,
   });
 });

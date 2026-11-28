@@ -14,8 +14,9 @@
     "skipLibCheck": true,
     "types": ["node"],
     "paths": {
-      "@/*": ["./src/*"],
-    },
+      "@/*": ["./src/*"]
+    }
   },
   "include": ["src", "cloudflare.config.ts", ".cloudflare/types"],
+  "contentMappers": [{ "package": "reylo" }]
 }

@@ -22,12 +22,10 @@ npm run deploy
 
 ## 开发指南
 
-### db
-
-如果你修改了 `./src/db/schema.ts`，则需运行：
+修改 `reylo/schema.sql` 后运行
 
 ```bash
-npm run gen:db
-```
+npm run reylo migrate new <name>
 
-以迁移数据库。
+npm run reylo migrate dev
+```
