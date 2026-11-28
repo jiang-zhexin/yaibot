@@ -12,17 +12,11 @@ WEB_HOOK = "https://your-web-hook"
 SECRET_TOKEN = "your-web-hook-token"
 ```
 
-创建你的 d1 数据库，name 为 inline，并复制 database_id 到 `wrangler.jsonc` 对应位置。
+创建你的 d1 数据库，name 为 inline，并复制 database_id 到 `cloudflare.config.ts` 对应位置。
 
 随后运行：
 
 ```bash
-# set bot
-npm run scripts/get_me.ts
-npm run scripts/set_webhook.ts
-npm run scripts/set_my_command.ts
-
-npm run types
 npm run deploy
 ```
 
@@ -33,15 +27,7 @@ npm run deploy
 如果你修改了 `./src/db/schema.ts`，则需运行：
 
 ```bash
-npm run generate
+npm run gen:db
 ```
 
 以迁移数据库。
-
-### wrangler
-
-如果你修改了 `wrangler.jsonc` / `.env` 或者升级了 wrangler 的版本，则需运行：
-
-```bash
-npm run types
-```

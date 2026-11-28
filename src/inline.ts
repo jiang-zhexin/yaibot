@@ -2,8 +2,8 @@ import { and, eq, inArray, like, sql } from "drizzle-orm";
 import { Composer, InlineQueryResultBuilder } from "grammy";
 import type { MessageEntity } from "grammy/types";
 
-import { db } from "./db/db.ts";
-import { inlines } from "./db/schema.ts";
+import { db } from "./db/db";
+import { inlines } from "./db/schema";
 
 type SelectInline = typeof inlines.$inferSelect;
 

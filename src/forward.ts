@@ -9,8 +9,8 @@ import type {
   MessageOriginUser,
 } from "grammy/types";
 
-import { db } from "./db/db.ts";
-import { inlines } from "./db/schema.ts";
+import { db } from "./db/db";
+import { inlines } from "./db/schema";
 
 type InsertInline = typeof inlines.$inferInsert;
 

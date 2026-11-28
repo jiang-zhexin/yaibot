@@ -1,10 +1,10 @@
 import { env } from "cloudflare:workers";
 import { Bot, webhookCallback } from "grammy";
 
-import { forward } from "./forward.ts";
-import { help } from "./help.ts";
-import { inlineQuery } from "./inline.ts";
-import { log } from "./log.ts";
+import { forward } from "./forward";
+import { help } from "./help";
+import { inlineQuery } from "./inline";
+import { log } from "./log";
 
 const bot = new Bot<yaibContext>(env.BOT_TOKEN, { botInfo: env.BOT_INFO });
 
